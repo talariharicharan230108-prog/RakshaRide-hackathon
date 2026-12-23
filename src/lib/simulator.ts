@@ -46,8 +46,9 @@ export function generateSimulatedRide(
   const count = Math.max(12, Math.floor(spec.durationSec / stepSec));
   const samples: TelemetrySample[] = [];
 
-  let lat = center.lat - 0.011 + (rng() - 0.5) * 0.004;
-  let lng = center.lng - 0.012 + (rng() - 0.5) * 0.004;
+  // Pass smoothly through Madhapur center (17.4483, 78.3915) so Replay exercises offline hotspot cues
+  let lat = center.lat - 0.008 + (rng() - 0.5) * 0.0015;
+  let lng = center.lng - 0.007 + (rng() - 0.5) * 0.0015;
   let speed = 24;
 
   const eventChance =
@@ -65,7 +66,7 @@ export function generateSimulatedRide(
     speed = Math.max(0, Math.min(68, baseSpeed));
 
     const metersMoved = (speed / 3.6) * stepSec;
-    const bearingRad = 0.65 + Math.sin(i * 0.12) * 0.35;
+    const bearingRad = 0.72 + Math.sin(i * 0.12) * 0.28;
     lat += (metersMoved * Math.cos(bearingRad)) / 111320;
     lng += (metersMoved * Math.sin(bearingRad)) / (111320 * Math.cos((lat * Math.PI) / 180));
 

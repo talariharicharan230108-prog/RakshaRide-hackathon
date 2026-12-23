@@ -1,9 +1,16 @@
-import { useEffect, useState } from 'react';
-import { Pause, Play, RotateCcw, ShieldCheck } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Pause, Play, RotateCcw, ShieldCheck, Volume2, VolumeX } from 'lucide-react';
 import { EVENT_LABELS } from '../lib/config';
 import { formatDuration, formatShortDate } from '../lib/format';
+import {
+  checkHotspotProximity,
+  fetchHotspotSnapshot,
+  speakCalmCue,
+  type HotspotCell,
+  type ProximityCue,
+} from '../lib/hotspots';
 import type { RideRecord } from '../lib/types';
-import { Badge, BigButton, Card, EmptyState, StatTile } from '../components/ui';
+import { Badge, BigButton, Card, EmptyState, StatTile, Toggle } from '../components/ui';
 
 interface ReplayViewProps {
   rides: ReadonlyArray<RideRecord>;
@@ -15,12 +22,40 @@ export function ReplayView({ rides, onGoToRide }: ReplayViewProps) {
   const [selectedId, setSelectedId] = useState<string>(replayable[0]?.id ?? '');
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const [voiceEnabled, setVoiceEnabled] = useState(true);
+  const [cachedCells, setCachedCells] = useState<HotspotCell[]>([]);
+  const [cacheSource, setCacheSource] = useState<string>('loading');
+  const [activeCue, setActiveCue] = useState<ProximityCue | null>(null);
+  const [speechSupported] = useState<boolean>(
+    () => typeof window !== 'undefined' && 'speechSynthesis' in window,
+  );
+  const lastAlertByCellRef = useRef<Record<string, number>>({});
 
   const ride = replayable.find((r) => r.id === selectedId) ?? replayable[0];
+
+  // Load cached k-anonymous hotspot cells once (works 100% offline via SW/localStorage fallback).
+  useEffect(() => {
+    let active = true;
+    fetchHotspotSnapshot(true)
+      .then(({ snapshot, source }) => {
+        if (!active) return;
+        setCachedCells(snapshot.hotspots.cells);
+        setCacheSource(source);
+      })
+      .catch(() => {
+        if (!active) return;
+        setCacheSource('unavailable');
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     setIndex(0);
     setPlaying(false);
+    setActiveCue(null);
+    lastAlertByCellRef.current = {};
   }, [ride?.id]);
 
   useEffect(() => {
@@ -37,14 +72,46 @@ export function ReplayView({ rides, onGoToRide }: ReplayViewProps) {
     return () => window.clearInterval(timer);
   }, [playing, ride]);
 
-  if (!ride) {
+  const sample = ride ? ride.samples[Math.min(index, ride.samples.length - 1)] : null;
+  const activeEvent = ride && sample
+    ? ride.events.find((e) => Math.abs(e.offsetSec - sample.offsetSec) <= 2)
+    : undefined;
+
+  // Check offline hotspot proximity on every replay step
+  useEffect(() => {
+    if (!sample || cachedCells.length === 0) return;
+    const cue = checkHotspotProximity(
+      sample.lat,
+      sample.lng,
+      cachedCells,
+      lastAlertByCellRef.current,
+      sample.timestamp,
+      { radiusMeters: 300, cooldownMs: 60_000 },
+    );
+    if (cue) {
+      lastAlertByCellRef.current[cue.cellId] = sample.timestamp;
+      setActiveCue(cue);
+      if (voiceEnabled) {
+        speakCalmCue(cue.cueText);
+      }
+    }
+  }, [sample, cachedCells, voiceEnabled]);
+
+  const firstHotspotIndex = useMemo(() => {
+    if (!ride || cachedCells.length === 0) return -1;
+    return ride.samples.findIndex((s) =>
+      Boolean(checkHotspotProximity(s.lat, s.lng, cachedCells, {}, s.timestamp, { radiusMeters: 300 })),
+    );
+  }, [ride, cachedCells]);
+
+  if (!ride || !sample) {
     return (
       <div className="page-content">
         <Card>
           <EmptyState
             icon={<Play size={24} />}
             title="No traces to replay"
-            description="Record a ride or load SIMULATED demo rides from Privacy to scrub through raw telemetry and event triggers."
+            description="Record a ride or load SIMULATED demo rides from Privacy to scrub through raw telemetry and offline hotspot voice cues."
             actionLabel="Start a Ride"
             onAction={onGoToRide}
           />
@@ -53,10 +120,6 @@ export function ReplayView({ rides, onGoToRide }: ReplayViewProps) {
     );
   }
 
-  const sample = ride.samples[Math.min(index, ride.samples.length - 1)];
-  const activeEvent = ride.events.find((e) => Math.abs(e.offsetSec - sample.offsetSec) <= 2);
-
-  // Simple normalized polyline SVG of speed curve
   const maxSpeed = Math.max(40, ...ride.samples.map((s) => s.speedKmh));
   const points = ride.samples
     .map((s, i) => {
@@ -66,6 +129,24 @@ export function ReplayView({ rides, onGoToRide }: ReplayViewProps) {
     })
     .join(' ');
   const cursorX = (index / Math.max(1, ride.samples.length - 1)) * 340 + 10;
+
+  const triggerCuePreview = () => {
+    if (firstHotspotIndex >= 0) {
+      lastAlertByCellRef.current = {};
+      setIndex(firstHotspotIndex);
+    } else if (cachedCells[0]) {
+      const cue: ProximityCue = {
+        cellId: cachedCells[0].cell_id,
+        distanceMeters: 120,
+        cueText: cachedCells[0].cue_text,
+        eventCount: cachedCells[0].event_count,
+        uniqueRiders: cachedCells[0].unique_riders,
+        is_simulated: cachedCells[0].is_simulated,
+      };
+      setActiveCue(cue);
+      if (voiceEnabled) speakCalmCue(cue.cueText);
+    }
+  };
 
   return (
     <div className="page-content">
@@ -82,9 +163,34 @@ export function ReplayView({ rides, onGoToRide }: ReplayViewProps) {
         ))}
       </div>
 
+      {/* Offline Hotspot Voice Cue Banner */}
+      {activeCue && (
+        <div
+          className="hud-nudge-banner"
+          role="alert"
+          style={{
+            background: 'var(--accent-soft)',
+            borderColor: 'var(--accent-border)',
+            flexDirection: 'column',
+            alignItems: 'flex-start',
+            gap: 4,
+          }}
+        >
+          <div className="row" style={{ gap: 8 }}>
+            <Volume2 size={17} color="var(--accent)" aria-hidden="true" />
+            <span>{activeCue.cueText}</span>
+            {activeCue.is_simulated && <Badge tone="simulated">SIM</Badge>}
+          </div>
+          <div className="small muted tabular" style={{ fontWeight: 400 }}>
+            Offline cached cell {activeCue.cellId} · ~{activeCue.distanceMeters} m ·{' '}
+            {activeCue.eventCount} events / {activeCue.uniqueRiders} riders
+          </div>
+        </div>
+      )}
+
       <Card
         title="Trace Replay"
-        subtitle="Inspect raw signals & 300 m endpoint trim locally."
+        subtitle="Inspect raw signals, 300 m trim & offline hotspot cues."
         headerRight={ride.is_simulated ? <Badge tone="simulated">SIMULATED</Badge> : undefined}
       >
         <svg
@@ -153,7 +259,10 @@ export function ReplayView({ rides, onGoToRide }: ReplayViewProps) {
             size="md"
             icon={playing ? <Pause size={18} /> : <Play size={18} />}
             onClick={() => {
-              if (index >= ride.samples.length - 1) setIndex(0);
+              if (index >= ride.samples.length - 1) {
+                setIndex(0);
+                lastAlertByCellRef.current = {};
+              }
               setPlaying((p) => !p);
             }}
           >
@@ -168,9 +277,52 @@ export function ReplayView({ rides, onGoToRide }: ReplayViewProps) {
             onClick={() => {
               setPlaying(false);
               setIndex(0);
+              setActiveCue(null);
+              lastAlertByCellRef.current = {};
             }}
           >
             Reset
+          </BigButton>
+        </div>
+      </Card>
+
+      <Card
+        title="Offline Voice Heads-Up"
+        subtitle={`${cachedCells.length} cached k-anonymous cells (${cacheSource})`}
+        headerRight={
+          voiceEnabled && speechSupported ? (
+            <Badge tone="smooth" icon={<Volume2 size={12} />}>
+              Speech on
+            </Badge>
+          ) : (
+            <Badge tone="neutral" icon={<VolumeX size={12} />}>
+              Visual only
+            </Badge>
+          )
+        }
+      >
+        <div className="stack-sm">
+          <Toggle
+            id="replay-voice-cue"
+            label="Web Speech API voice cue"
+            description={
+              speechSupported
+                ? 'Speaks calm warning ("Busy junction ahead, ease off") with 60s cooldown.'
+                : 'Speech API unavailable here; visual banner fallback active.'
+            }
+            checked={voiceEnabled}
+            onChange={setVoiceEnabled}
+          />
+          <BigButton
+            variant="secondary"
+            size="md"
+            icon={<Volume2 size={17} />}
+            disabled={cachedCells.length === 0}
+            onClick={triggerCuePreview}
+          >
+            {firstHotspotIndex >= 0
+              ? 'Jump to Hotspot & Test Cue'
+              : 'Test Offline Voice Cue'}
           </BigButton>
         </div>
       </Card>
@@ -206,7 +358,7 @@ export function ReplayView({ rides, onGoToRide }: ReplayViewProps) {
 
       <Card
         title="Privacy Geofence Trim"
-        subtitle="Verified locally before any future sync."
+        subtitle="Verified locally before any upload."
         headerRight={
           <Badge tone="smooth" icon={<ShieldCheck size={13} />}>
             {ride.trimSummary.verified ? 'Verified' : 'Check'}

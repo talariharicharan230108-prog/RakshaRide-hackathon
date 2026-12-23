@@ -16,6 +16,12 @@ import {
 import { APP_CONFIG } from '../lib/config';
 import { evaluateSample } from '../lib/detector';
 import { formatDuration, suggestNightMode } from '../lib/format';
+import {
+  checkHotspotProximity,
+  fetchHotspotSnapshot,
+  speakCalmCue,
+  type HotspotCell,
+} from '../lib/hotspots';
 import { haversineMeters, totalPathMeters, trimGeofenceEndpoints } from '../lib/privacy';
 import { getContextLabel, resolveContextMode, roundTo } from '../lib/scoring';
 import type { EventType, NudgeRecord, RideEvent, RideRecord, TelemetrySample } from '../lib/types';
@@ -74,12 +80,14 @@ export function RideView({
   const [holdPct, setHoldPct] = useState(0);
   const [pendingStop, setPendingStop] = useState<RideRecord | null>(null);
   const [gpsError, setGpsError] = useState<string | null>(null);
+  const [hotspotCells, setHotspotCells] = useState<HotspotCell[]>([]);
 
   const startedAtRef = useRef<number>(0);
   const samplesRef = useRef<TelemetrySample[]>([]);
   const eventsRef = useRef<RideEvent[]>([]);
   const nudgesRef = useRef<NudgeRecord[]>([]);
   const lastTriggeredRef = useRef<Partial<Record<EventType, number>>>({});
+  const lastHotspotCueRef = useRef<Record<string, number>>({});
   const lastSamplePosRef = useRef<{ lat: number; lng: number }>({
     lat: APP_CONFIG.pilotZone.center.lat,
     lng: APP_CONFIG.pilotZone.center.lng,
@@ -98,6 +106,19 @@ export function RideView({
     onHudActiveChange(riding);
     return () => onHudActiveChange(false);
   }, [riding, onHudActiveChange]);
+
+  // Pre-load k-anonymous hotspot cache for 100% offline voice/visual heads-up during rides.
+  useEffect(() => {
+    let active = true;
+    fetchHotspotSnapshot(true)
+      .then(({ snapshot }) => {
+        if (active) setHotspotCells(snapshot.hotspots.cells);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const releaseWakeLock = useCallback(() => {
     if (wakeLockRef.current) {
@@ -177,9 +198,30 @@ export function RideView({
           setHudStatus('smooth');
           setActiveNudge(null);
         }, 4200);
+      } else if (hotspotCells.length > 0) {
+        // Offline k-anonymous hotspot proximity voice cue with cooldown
+        const cue = checkHotspotProximity(
+          sample.lat,
+          sample.lng,
+          hotspotCells,
+          lastHotspotCueRef.current,
+          sample.timestamp,
+          { radiusMeters: 280, cooldownMs: 60_000 },
+        );
+        if (cue) {
+          lastHotspotCueRef.current[cue.cellId] = sample.timestamp;
+          setHudStatus('caution');
+          setActiveNudge(cue.cueText);
+          speakCalmCue(cue.cueText);
+          if (cautionTimerRef.current !== null) window.clearTimeout(cautionTimerRef.current);
+          cautionTimerRef.current = window.setTimeout(() => {
+            setHudStatus('smooth');
+            setActiveNudge(null);
+          }, 4200);
+        }
       }
     },
-    [checklist.mount, mode, useSimulated],
+    [checklist.mount, hotspotCells, mode, useSimulated],
   );
 
   const startRide = () => {

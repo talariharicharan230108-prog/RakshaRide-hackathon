@@ -45,7 +45,7 @@ export function PrivacyView({
             <strong className="tabular">{APP_CONFIG.privacy.geofenceTrimMeters} m enforced</strong>
           </div>
           <div className="row-between">
-            <span className="muted">k-anonymity gate (Phase 5)</span>
+            <span className="muted">k-anonymity gate</span>
             <strong className="tabular">
               ≥{APP_CONFIG.privacy.kAnonymityMinEvents} events & ≥{APP_CONFIG.privacy.kAnonymityMinRiders} riders
             </strong>
@@ -66,7 +66,7 @@ export function PrivacyView({
           <Toggle
             id="opt-in-sync"
             label="Opt-in anonymous sync"
-            description="Default OFF. Phase 5 will enable trimmed summary sync to the hardened FastAPI server."
+            description="Default OFF. When ON, sends 300 m-trimmed summaries & events to the hardened FastAPI backend; Delete My Data sends your local deletion token."
             checked={settings.optInSync}
             onChange={(checked) => onUpdateSettings({ optInSync: checked })}
           />

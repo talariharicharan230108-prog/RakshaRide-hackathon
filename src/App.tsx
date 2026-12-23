@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { BarChart3, ClipboardList, Gauge, PlayCircle, Shield, WifiOff } from 'lucide-react';
+import { BarChart3, ClipboardList, Gauge, Map, PlayCircle, Shield, WifiOff } from 'lucide-react';
 import { APP_CONFIG } from './lib/config';
 import { generatePseudoRiderId } from './lib/privacy';
 import { generateDemoRideSet } from './lib/simulator';
@@ -18,6 +18,7 @@ import { SummaryView } from './views/SummaryView';
 import { CoachView } from './views/CoachView';
 import { ReplayView } from './views/ReplayView';
 import { PrivacyView } from './views/PrivacyView';
+import { DashboardView } from './views/DashboardView';
 
 type TabId = 'ride' | 'summary' | 'coach' | 'replay' | 'privacy';
 
@@ -39,6 +40,13 @@ export function App() {
     return seeded;
   });
   const [activeTab, setActiveTab] = useState<TabId>('ride');
+  const [showDashboard, setShowDashboard] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return (
+      window.location.search.includes('view=dashboard') ||
+      window.location.hash === '#dashboard'
+    );
+  });
   const [selectedRideId, setSelectedRideId] = useState<string | null>(() => rides[0]?.id ?? null);
   const [hudActive, setHudActive] = useState(false);
   const [isOnline, setIsOnline] = useState<boolean>(() =>
@@ -126,13 +134,43 @@ export function App() {
     showToast('Loaded 5 SIMULATED demo rides');
   }, [settings.riderPseudoId, showToast]);
 
-  const handleDeleteAllData = useCallback(() => {
+  const handleDeleteAllData = useCallback(async () => {
+    const prevId = settings.riderPseudoId;
+    const prevToken = settings.deletionTokenLocal;
+    let remoteMsg = '';
+    if (settings.optInSync) {
+      try {
+        const apiBase = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000';
+        const res = await fetch(`${apiBase}/api/v1/data`, {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ rider_pseudo_id: prevId, deletion_token: prevToken }),
+          signal: AbortSignal.timeout(2500),
+        });
+        if (res.ok) remoteMsg = ' + server cascade confirmed';
+      } catch {
+        remoteMsg = ' (server offline — local wipe completed)';
+      }
+    }
     const { removedRides, settings: fresh } = wipeAllLocalData();
     setRides([]);
     setSelectedRideId(null);
     setSettings(fresh);
-    showToast(`Deleted ${removedRides} local ride${removedRides === 1 ? '' : 's'} & rotated keys`);
-  }, [showToast]);
+    showToast(`Deleted ${removedRides} local ride${removedRides === 1 ? '' : 's'} & rotated keys${remoteMsg}`);
+  }, [settings.deletionTokenLocal, settings.optInSync, settings.riderPseudoId, showToast]);
+
+  if (showDashboard) {
+    return (
+      <DashboardView
+        onBackToCockpit={() => {
+          setShowDashboard(false);
+          if (window.location.hash === '#dashboard') {
+            window.history.replaceState(null, '', window.location.pathname);
+          }
+        }}
+      />
+    );
+  }
 
   return (
     <div className={`app-shell ${hudActive ? 'app-shell--hud' : ''}`}>
@@ -155,8 +193,17 @@ export function App() {
               </Badge>
             )}
             {simulatedCount > 0 && activeTab !== 'privacy' && (
-              <Badge tone="simulated">SIMULATED</Badge>
+              <Badge tone="simulated">SIM</Badge>
             )}
+            <button
+              type="button"
+              className="fleet-link-btn"
+              onClick={() => setShowDashboard(true)}
+              aria-label="Open Fleet Safety Dashboard"
+            >
+              <Map size={12} aria-hidden="true" />
+              <span>Fleet</span>
+            </button>
           </div>
         </header>
       )}
