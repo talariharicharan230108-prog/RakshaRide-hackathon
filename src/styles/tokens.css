@@ -1,0 +1,75 @@
+:root {
+  /* Dark theme default (night riding EV cockpit) */
+  --bg: #070b14;
+  --bg-elevated: #0b1120;
+  --surface: #0f172a;
+  --surface-2: #131d33;
+  --surface-hover: #182540;
+  --border: rgba(148, 163, 184, 0.14);
+  --border-strong: rgba(148, 163, 184, 0.26);
+
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --text-dim: #64748b;
+
+  --accent: #14b8a6;
+  --accent-soft: rgba(20, 184, 166, 0.14);
+  --accent-border: rgba(20, 184, 166, 0.36);
+
+  --smooth: #22c55e;
+  --smooth-soft: rgba(34, 197, 94, 0.14);
+  --caution: #f59e0b;
+  --caution-soft: rgba(245, 158, 11, 0.14);
+  --risky: #ef4444;
+  --risky-soft: rgba(239, 68, 68, 0.15);
+
+  --sim-bg: rgba(168, 85, 247, 0.16);
+  --sim-text: #d8b4fe;
+  --sim-border: rgba(168, 85, 247, 0.38);
+
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+
+  --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.32);
+  --shadow-nav: 0 -8px 28px rgba(0, 0, 0, 0.45);
+  --focus-ring: 0 0 0 3px rgba(20, 184, 166, 0.35);
+
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --nav-height: 72px;
+  --max-width: 480px;
+}
+
+[data-theme='light'] {
+  --bg: #f1f5f9;
+  --bg-elevated: #e2e8f0;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --surface-hover: #eef2f6;
+  --border: rgba(15, 23, 42, 0.12);
+  --border-strong: rgba(15, 23, 42, 0.24);
+
+  --text: #0f172a;
+  --text-muted: #475569;
+  --text-dim: #64748b;
+
+  --accent: #0f766e;
+  --accent-soft: rgba(15, 118, 110, 0.12);
+  --accent-border: rgba(15, 118, 110, 0.32);
+
+  --smooth: #15803d;
+  --smooth-soft: rgba(21, 128, 61, 0.12);
+  --caution: #b45309;
+  --caution-soft: rgba(180, 83, 9, 0.12);
+  --risky: #b91c1c;
+  --risky-soft: rgba(185, 28, 28, 0.12);
+
+  --sim-bg: rgba(126, 34, 206, 0.12);
+  --sim-text: #6b21a8;
+  --sim-border: rgba(126, 34, 206, 0.32);
+
+  --shadow-card: 0 4px 18px rgba(15, 23, 42, 0.08);
+  --shadow-nav: 0 -4px 20px rgba(15, 23, 42, 0.08);
+  --focus-ring: 0 0 0 3px rgba(15, 118, 110, 0.28);
+}
