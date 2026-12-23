@@ -47,6 +47,8 @@ describe('privacy helpers', () => {
     expect(trimmed).toEqual([]);
     expect(summary.trimmedCount).toBe(0);
     expect(summary.verified).toBe(true);
+    expect(Number.isInteger(summary.startTrimActualM * 10)).toBe(true);
+    expect(Number.isInteger(summary.endTrimActualM * 10)).toBe(true);
   });
 
   it('fails verification when untrimmed endpoints are passed', () => {

@@ -90,6 +90,7 @@ export function trimGeofenceEndpoints<T extends { lat: number; lng: number }>(
   }
 
   const totalM = cumStart[cumStart.length - 1];
+  const roundedTotalM = Math.round(totalM * 10) / 10;
   if (totalM < trimMeters * 2) {
     return {
       trimmed: [],
@@ -99,8 +100,8 @@ export function trimGeofenceEndpoints<T extends { lat: number; lng: number }>(
         removedStartCount: points.length,
         removedEndCount: 0,
         trimMeters,
-        startTrimActualM: totalM,
-        endTrimActualM: totalM,
+        startTrimActualM: roundedTotalM,
+        endTrimActualM: roundedTotalM,
         verified: true,
       },
     };
@@ -127,8 +128,8 @@ export function trimGeofenceEndpoints<T extends { lat: number; lng: number }>(
         removedStartCount: points.length,
         removedEndCount: 0,
         trimMeters,
-        startTrimActualM: totalM,
-        endTrimActualM: totalM,
+        startTrimActualM: roundedTotalM,
+        endTrimActualM: roundedTotalM,
         verified: true,
       },
     };

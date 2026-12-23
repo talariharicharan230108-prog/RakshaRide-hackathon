@@ -183,10 +183,23 @@ export function ReplayView({ rides, onGoToRide }: ReplayViewProps) {
           <StatTile label="Vert jolt" value={`${sample.accelVerticalMs2} m/s²`} />
         </div>
         {activeEvent && (
-          <div style={{ marginTop: 12 }}>
+          <div
+            style={{
+              marginTop: 12,
+              border: '1px solid var(--border)',
+              borderRadius: 'var(--radius-sm)',
+              background: 'var(--bg-elevated)',
+              padding: 10,
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'flex-start',
+              gap: 6,
+            }}
+          >
             <Badge tone={activeEvent.severity === 'risky' ? 'risky' : 'caution'}>
-              Event: {EVENT_LABELS[activeEvent.type]} — {activeEvent.message}
+              Event: {EVENT_LABELS[activeEvent.type]}
             </Badge>
+            <div className="small muted">{activeEvent.message}</div>
           </div>
         )}
       </Card>
