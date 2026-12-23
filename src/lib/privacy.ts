@@ -211,20 +211,7 @@ export function generatePseudoRiderId(): string {
 }
 
 /**
- * Creates a SHA-256 hex digest using Web Crypto SubtleCrypto when available,
- * with a clear rejection if unavailable.
- */
-export async function sha256Hex(input: string): Promise<string> {
-  if (typeof globalThis.crypto?.subtle?.digest !== 'function') {
-    throw new Error('SubtleCrypto SHA-256 is unavailable in this environment.');
-  }
-  const encoded = new TextEncoder().encode(input);
-  const digest = await globalThis.crypto.subtle.digest('SHA-256', encoded);
-  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
-}
-
-/**
- * Lightweight, synchronous FNV-1a-style display fingerprint for local UI previews
+ * Lightweight, synchronous display fingerprint for local UI previews
  * (NOT used for authentication — actual deletion tokens use crypto.getRandomValues).
  */
 export function shortDisplayFingerprint(token: string): string {
