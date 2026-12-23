@@ -130,7 +130,7 @@ export interface ScoreResult {
   eligible: boolean;
   reason?: string;
   score: number | null;
-  rating: 'Smooth' | 'Mindful' | 'Caution' | 'Insufficient Data';
+  rating: 'Great' | 'Good' | 'Take Care' | 'Short Ride';
   distanceKm: number;
   contextMultiplier: number;
   contextLabel: string;

@@ -76,8 +76,8 @@ export function SummaryView({
         <Card>
           <EmptyState
             icon={<Route size={24} />}
-            title="No rides recorded yet"
-            description="Complete a ride or load SIMULATED demo rides from the Privacy tab to inspect your safety score and event timeline."
+            title="No trips yet"
+            description="Go for a short ride or load demo trips from the Safety tab to see your score and alerts."
             actionLabel="Start a Ride"
             onAction={onGoToRide}
           />
@@ -93,18 +93,18 @@ export function SummaryView({
   const rideNudgeRate = computeNudgeUsefulRate(ride.nudges);
 
   const scoreAccent =
-    score.rating === 'Smooth'
+    score.rating === 'Great'
       ? 'var(--smooth)'
-      : score.rating === 'Mindful'
+      : score.rating === 'Good'
         ? 'var(--caution)'
-        : score.rating === 'Caution'
+        : score.rating === 'Take Care'
           ? 'var(--risky)'
           : 'var(--text-muted)';
 
   return (
     <div className="page-content">
-      {/* Ride Switcher */}
-      <div className="chip-scroll" role="tablist" aria-label="Select ride summary">
+      {/* Trip Switcher */}
+      <div className="chip-scroll" role="tablist" aria-label="Choose a trip">
         {rides.map((r) => (
           <button
             key={r.id}
@@ -114,14 +114,14 @@ export function SummaryView({
             className={`chip-btn ${r.id === ride.id ? 'chip-btn--active' : ''}`}
             onClick={() => onSelectRide(r.id)}
           >
-            {formatShortDate(r.startedAt)} {r.is_simulated ? '· SIM' : ''}
+            {formatShortDate(r.startedAt)} {r.is_simulated ? '· Demo' : ''}
           </button>
         ))}
       </div>
 
       {/* Hero Score Card */}
       <Card>
-        <div className="row-between" style={{ marginBottom: 12 }}>
+        <div className="row-between" style={{ marginBottom: 14 }}>
           <div className="row-wrap">
             <Badge
               tone={ride.isNight || ride.isRain ? 'accent' : 'neutral'}
@@ -137,27 +137,31 @@ export function SummaryView({
             >
               {getContextLabel(ride.mode)}
             </Badge>
-            {ride.is_simulated && <Badge tone="simulated">SIMULATED</Badge>}
+            {ride.is_simulated && (
+              <Badge tone="simulated" title="Simulated demo data">
+                DEMO DATA
+              </Badge>
+            )}
           </div>
           <span className="small muted tabular">{formatDistanceKm(ride.distanceKm)}</span>
         </div>
 
         {score.eligible ? (
-          <div className="row-between" style={{ alignItems: 'flex-end', gap: 14 }}>
+          <div className="row-between" style={{ alignItems: 'center', gap: 14 }}>
             <div>
-              <div className="small muted">Safety Score (0–100)</div>
+              <div className="small muted">Trip Score (out of 100)</div>
               <div
                 className="tabular"
-                style={{ fontSize: '3.25rem', fontWeight: 800, lineHeight: 1.05, color: scoreAccent }}
+                style={{ fontSize: '3.4rem', fontWeight: 800, lineHeight: 1.05, color: scoreAccent }}
               >
                 {score.score}
               </div>
-              <div className="row" style={{ marginTop: 6 }}>
+              <div className="row" style={{ marginTop: 8 }}>
                 <Badge
                   tone={
-                    score.rating === 'Smooth'
+                    score.rating === 'Great'
                       ? 'smooth'
-                      : score.rating === 'Mindful'
+                      : score.rating === 'Good'
                         ? 'caution'
                         : 'risky'
                   }
@@ -165,57 +169,67 @@ export function SummaryView({
                   {score.rating}
                 </Badge>
                 <span className="small muted tabular">
-                  {score.eventsPer100KmTotal} events / 100 km
+                  {score.eventsPer100KmTotal} alerts / 100 km
                 </span>
               </div>
             </div>
             <div style={{ textAlign: 'right' }}>
-              <div className="small muted">Context factor</div>
+              <div className="small muted">Road factor</div>
               <div className="tabular" style={{ fontSize: '1.25rem', fontWeight: 700 }}>
                 {score.contextMultiplier.toFixed(2)}×
               </div>
-              <div className="small muted">-{score.rawPenalty} pts</div>
+              <div className="small muted">−{score.rawPenalty} pts</div>
             </div>
           </div>
         ) : (
           <div className="stack-sm">
             <Badge tone="neutral" icon={<AlertTriangle size={13} />}>
-              Not enough distance
+              Short trip
             </Badge>
-            <div className="muted small">
-              {score.reason} Recorded {formatDistanceKm(ride.distanceKm)} in{' '}
-              {formatDuration(ride.durationSec)}.
+            <div style={{ fontSize: '0.96rem', fontWeight: 600 }}>
+              {score.reason}
+            </div>
+            <div className="small muted">
+              This trip was {formatDistanceKm(ride.distanceKm)} in {formatDuration(ride.durationSec)}.
             </div>
           </div>
         )}
 
-        <div className="stat-grid" style={{ marginTop: 14 }}>
+        <div className="stat-grid" style={{ marginTop: 16 }}>
           <StatTile
             label="Distance"
             value={formatDistanceKm(ride.distanceKm)}
-            hint={`Trimmed ${formatDistanceKm(ride.trimmedDistanceKm)}`}
+            hint="Start & end hidden"
             icon={<Route size={13} />}
           />
           <StatTile
-            label="Duration"
+            label="Time"
             value={formatDuration(ride.durationSec)}
             hint={`Avg ${ride.avgSpeedKmh} km/h`}
             icon={<Clock size={13} />}
           />
         </div>
 
-        {/* Expandable Transparent Formula Breakdown */}
+        {/* Friendly reassurance right under the score */}
+        <div className="privacy-callout" style={{ marginTop: 14 }}>
+          <ShieldCheck size={17} color="var(--accent)" style={{ flexShrink: 0, marginTop: 2 }} />
+          <span className="small">
+            <strong>Just a helper</strong> — not for fines, insurance, or tracking you.
+          </span>
+        </div>
+
+        {/* Optional expandable math breakdown */}
         {score.eligible && (
-          <div style={{ marginTop: 14 }}>
+          <div style={{ marginTop: 12 }}>
             <button
               type="button"
               className="rr-btn rr-btn--ghost rr-btn--block"
-              style={{ minHeight: 44, justifyContent: 'space-between', padding: '0 12px' }}
+              style={{ minHeight: 42, justifyContent: 'space-between', padding: '0 12px' }}
               aria-expanded={showFormula}
               onClick={() => setShowFormula((v) => !v)}
             >
               <span className="small" style={{ fontWeight: 600 }}>
-                Formula breakdown (transparent weights)
+                How this score is calculated
               </span>
               {showFormula ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
             </button>
@@ -223,17 +237,17 @@ export function SummaryView({
             {showFormula && (
               <div className="stack-sm small" style={{ marginTop: 10 }}>
                 <div className="muted">
-                  Score = clamp(0, 100, 100 − Σ ((events / km) × weight × 1.6 × context)).
-                  Multiplier for <strong>{score.contextLabel}</strong> is{' '}
-                  <strong className="tabular">{score.contextMultiplier.toFixed(2)}×</strong>.
+                  You start at <strong>100</strong>. Points are subtracted for bumpy or sudden
+                  moments based on trip distance. Rain and night roads count slightly more (
+                  <strong className="tabular">{score.contextMultiplier.toFixed(2)}×</strong>).
                 </div>
                 {score.deductions.length === 0 ? (
-                  <div className="muted">Zero deductions — no caution events triggered.</div>
+                  <div className="muted">Zero deductions — smooth riding all the way!</div>
                 ) : (
                   score.deductions.map((d) => (
                     <div key={d.type} className="row-between tabular">
                       <span>
-                        {d.label} ({d.count}× · wt {d.weightPerEvent})
+                        {d.label} ({d.count}×)
                       </span>
                       <span style={{ color: 'var(--caution)', fontWeight: 650 }}>
                         −{d.deduction} pts
@@ -247,35 +261,35 @@ export function SummaryView({
         )}
       </Card>
 
-      {/* Top 3 Drivers + Events per 100 km */}
+      {/* Top 3 things to watch */}
       {score.eligible && (
-        <Card title="Top Score Drivers" subtitle="Normalized events per 100 km by type.">
+        <Card title="Top 3 things to watch" subtitle="Simple breakdown — alerts per 100 km.">
           {score.topDrivers.length > 0 ? (
-            <div className="stack-sm" style={{ marginBottom: 12 }}>
+            <div className="stack-sm" style={{ marginBottom: 14 }}>
               {score.topDrivers.map((d, idx) => (
                 <div key={d.type} className="row-between">
-                  <span className="small">
-                    <strong>{idx + 1}.</strong> {d.label}
+                  <span className="small" style={{ fontWeight: 600 }}>
+                    {idx + 1}. {d.label}
                   </span>
                   <span className="small tabular muted">
-                    {d.per100Km}/100 km (−{d.deduction} pts)
+                    {d.count} time{d.count === 1 ? '' : 's'} (−{d.deduction} pts)
                   </span>
                 </div>
               ))}
             </div>
           ) : (
-            <div className="small muted" style={{ marginBottom: 12 }}>
-              Smooth ride — no event deductions recorded.
+            <div className="small muted" style={{ marginBottom: 14 }}>
+              Nothing to worry about — very smooth trip!
             </div>
           )}
 
           <div
             style={{
               borderTop: '1px solid var(--border)',
-              paddingTop: 10,
+              paddingTop: 12,
               display: 'grid',
               gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-              gap: '6px 12px',
+              gap: '8px 14px',
             }}
           >
             {ALL_EVENT_TYPES.map((type) => (
@@ -290,41 +304,25 @@ export function SummaryView({
         </Card>
       )}
 
-      {/* Explicit "What this score is NOT" Card */}
-      <Card title="What this score is NOT" subtitle="Designed strictly for rider self-awareness.">
-        <ul className="small muted" style={{ margin: 0, paddingLeft: 18, display: 'grid', gap: 6 }}>
-          <li>
-            <strong>Not for insurance pricing</strong> — never shared with insurers or used for penalties.
-          </li>
-          <li>
-            <strong>Not surveillance</strong> — no employer tracking, no names, no phone numbers.
-          </li>
-          <li>
-            <strong>Not a speed target</strong> — never rewards arriving faster or chasing delivery quotas.
-          </li>
-        </ul>
-      </Card>
-
-      {/* Nudge Feedback Loop */}
+      {/* Helpful / Not helpful Alert Feedback */}
       <Card
-        title="Nudge Feedback"
-        subtitle="Help tune alerts — mark whether each nudge was helpful."
+        title="Were these alerts helpful?"
+        subtitle="Your feedback makes reminders calmer and smarter."
         headerRight={
           <Badge tone={aggregateRate.usefulRatePct !== null ? 'accent' : 'neutral'}>
             {aggregateRate.usefulRatePct !== null
-              ? `${aggregateRate.usefulRatePct}% useful (${aggregateRate.ratedCount})`
-              : 'No ratings yet'}
+              ? `${aggregateRate.usefulRatePct}% helpful`
+              : 'Not rated yet'}
           </Badge>
         }
       >
         {ride.nudges.length === 0 ? (
-          <div className="small muted">No nudges fired during this ride.</div>
+          <div className="small muted">No alerts popped up on this trip.</div>
         ) : (
           <div className="stack-sm">
             {rideNudgeRate.ratedCount > 0 && (
               <div className="small muted tabular">
-                This ride: {rideNudgeRate.usefulCount}/{rideNudgeRate.ratedCount} marked useful (
-                {rideNudgeRate.usefulRatePct}%)
+                This trip: {rideNudgeRate.usefulCount} of {rideNudgeRate.ratedCount} marked helpful
               </div>
             )}
             {ride.nudges.map((nudge) => (
@@ -333,25 +331,29 @@ export function SummaryView({
                 style={{
                   border: '1px solid var(--border)',
                   background: 'var(--bg-elevated)',
-                  borderRadius: 'var(--radius-sm)',
-                  padding: 12,
+                  borderRadius: 14,
+                  padding: 14,
                   display: 'flex',
                   flexDirection: 'column',
-                  gap: 8,
+                  gap: 10,
                 }}
               >
                 <div className="row-between">
-                  <span className="small" style={{ fontWeight: 600 }}>
+                  <span className="small" style={{ fontWeight: 650 }}>
                     {EVENT_LABELS[nudge.type]}
                   </span>
-                  {nudge.is_simulated && <Badge tone="simulated">SIM</Badge>}
+                  {nudge.is_simulated && (
+                    <Badge tone="simulated" title="Simulated demo data">
+                      DEMO
+                    </Badge>
+                  )}
                 </div>
                 <div className="small muted">{nudge.text}</div>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
                   <button
                     type="button"
                     className={`rr-btn ${nudge.feedback === 'useful' ? 'rr-btn--primary' : 'rr-btn--secondary'}`}
-                    style={{ minHeight: 44, fontSize: '0.88rem' }}
+                    style={{ minHeight: 46, fontSize: '0.9rem' }}
                     aria-pressed={nudge.feedback === 'useful'}
                     onClick={() =>
                       onRateNudge(
@@ -362,12 +364,12 @@ export function SummaryView({
                     }
                   >
                     <ThumbsUp size={15} />
-                    <span>Useful</span>
+                    <span>Helpful</span>
                   </button>
                   <button
                     type="button"
                     className={`rr-btn ${nudge.feedback === 'not_useful' ? 'rr-btn--danger' : 'rr-btn--secondary'}`}
-                    style={{ minHeight: 44, fontSize: '0.88rem' }}
+                    style={{ minHeight: 46, fontSize: '0.9rem' }}
                     aria-pressed={nudge.feedback === 'not_useful'}
                     onClick={() =>
                       onRateNudge(
@@ -378,7 +380,7 @@ export function SummaryView({
                     }
                   >
                     <ThumbsDown size={15} />
-                    <span>Not useful</span>
+                    <span>Not helpful</span>
                   </button>
                 </div>
               </div>
@@ -387,10 +389,10 @@ export function SummaryView({
         )}
       </Card>
 
-      {/* Event Timeline */}
+      {/* Trip Moments List */}
       <Card
-        title="Event Timeline"
-        subtitle="Tap any event to inspect raw signals and triggered thresholds."
+        title="Trip moments"
+        subtitle="Open Technical details only if you want raw phone sensor numbers."
       >
         <Timeline events={ride.events} />
       </Card>

@@ -57,9 +57,9 @@ export interface AppConfig {
 export const APP_CONFIG: AppConfig = rawConfig as AppConfig;
 
 export const EVENT_LABELS: Record<EventType, string> = {
-  harshBrake: 'Hard Braking',
-  harshAccel: 'Sharp Acceleration',
-  sharpTurn: 'Sharp Cornering',
-  highSpeedBurst: 'Speed Surge',
-  roughRoad: 'Rough Patch Jolt',
+  harshBrake: 'Sudden Braking',
+  harshAccel: 'Fast Pickup',
+  sharpTurn: 'Sharp Turn',
+  highSpeedBurst: 'Speeding Burst',
+  roughRoad: 'Bumpy Road',
 };

@@ -105,9 +105,9 @@ export function computeSafetyScore(
   if (!Number.isFinite(distanceKm) || distanceKm < minDistanceKm) {
     return {
       eligible: false,
-      reason: `Ride is under ${minDistanceKm.toFixed(1)} km — score is withheld to avoid noisy ratings.`,
+      reason: `Ride a little longer (at least ${minDistanceKm.toFixed(0)} km) to see your score.`,
       score: null,
-      rating: 'Insufficient Data',
+      rating: 'Short Ride',
       distanceKm: roundTo(Math.max(0, distanceKm), 2),
       contextMultiplier,
       contextLabel,
@@ -160,9 +160,9 @@ export function computeSafetyScore(
   const rawPenalty = roundTo(totalPenalty, 1);
   const score = Math.max(0, Math.min(100, Math.round(100 - rawPenalty)));
 
-  let rating: ScoreResult['rating'] = 'Smooth';
-  if (score < 60) rating = 'Caution';
-  else if (score < 82) rating = 'Mindful';
+  let rating: ScoreResult['rating'] = 'Great';
+  if (score < 60) rating = 'Take Care';
+  else if (score < 82) rating = 'Good';
 
   return {
     eligible: true,

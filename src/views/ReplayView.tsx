@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Pause, Play, RotateCcw, ShieldCheck, Volume2, VolumeX } from 'lucide-react';
+import { ChevronDown, ChevronUp, Pause, Play, RotateCcw, ShieldCheck, Volume2, VolumeX } from 'lucide-react';
 import { EVENT_LABELS } from '../lib/config';
 import { formatDuration, formatShortDate } from '../lib/format';
 import {
@@ -23,8 +23,8 @@ export function ReplayView({ rides, onGoToRide }: ReplayViewProps) {
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [voiceEnabled, setVoiceEnabled] = useState(true);
+  const [showTech, setShowTech] = useState(false);
   const [cachedCells, setCachedCells] = useState<HotspotCell[]>([]);
-  const [cacheSource, setCacheSource] = useState<string>('loading');
   const [activeCue, setActiveCue] = useState<ProximityCue | null>(null);
   const [speechSupported] = useState<boolean>(
     () => typeof window !== 'undefined' && 'speechSynthesis' in window,
@@ -33,19 +33,13 @@ export function ReplayView({ rides, onGoToRide }: ReplayViewProps) {
 
   const ride = replayable.find((r) => r.id === selectedId) ?? replayable[0];
 
-  // Load cached k-anonymous hotspot cells once (works 100% offline via SW/localStorage fallback).
   useEffect(() => {
     let active = true;
     fetchHotspotSnapshot(true)
-      .then(({ snapshot, source }) => {
-        if (!active) return;
-        setCachedCells(snapshot.hotspots.cells);
-        setCacheSource(source);
+      .then(({ snapshot }) => {
+        if (active) setCachedCells(snapshot.hotspots.cells);
       })
-      .catch(() => {
-        if (!active) return;
-        setCacheSource('unavailable');
-      });
+      .catch(() => undefined);
     return () => {
       active = false;
     };
@@ -73,11 +67,11 @@ export function ReplayView({ rides, onGoToRide }: ReplayViewProps) {
   }, [playing, ride]);
 
   const sample = ride ? ride.samples[Math.min(index, ride.samples.length - 1)] : null;
-  const activeEvent = ride && sample
-    ? ride.events.find((e) => Math.abs(e.offsetSec - sample.offsetSec) <= 2)
-    : undefined;
+  const activeEvent =
+    ride && sample
+      ? ride.events.find((e) => Math.abs(e.offsetSec - sample.offsetSec) <= 2)
+      : undefined;
 
-  // Check offline hotspot proximity on every replay step
   useEffect(() => {
     if (!sample || cachedCells.length === 0) return;
     const cue = checkHotspotProximity(
@@ -100,7 +94,9 @@ export function ReplayView({ rides, onGoToRide }: ReplayViewProps) {
   const firstHotspotIndex = useMemo(() => {
     if (!ride || cachedCells.length === 0) return -1;
     return ride.samples.findIndex((s) =>
-      Boolean(checkHotspotProximity(s.lat, s.lng, cachedCells, {}, s.timestamp, { radiusMeters: 300 })),
+      Boolean(
+        checkHotspotProximity(s.lat, s.lng, cachedCells, {}, s.timestamp, { radiusMeters: 300 }),
+      ),
     );
   }, [ride, cachedCells]);
 
@@ -110,8 +106,8 @@ export function ReplayView({ rides, onGoToRide }: ReplayViewProps) {
         <Card>
           <EmptyState
             icon={<Play size={24} />}
-            title="No traces to replay"
-            description="Record a ride or load SIMULATED demo rides from Privacy to scrub through raw telemetry and offline hotspot voice cues."
+            title="No trips to replay"
+            description="Go for a short ride or load demo trips in Safety to replay speeds and test voice road alerts."
             actionLabel="Start a Ride"
             onAction={onGoToRide}
           />
@@ -158,12 +154,12 @@ export function ReplayView({ rides, onGoToRide }: ReplayViewProps) {
             className={`chip-btn ${r.id === ride.id ? 'chip-btn--active' : ''}`}
             onClick={() => setSelectedId(r.id)}
           >
-            {formatShortDate(r.startedAt)} {r.is_simulated ? '· SIM' : ''}
+            {formatShortDate(r.startedAt)} {r.is_simulated ? '· Demo' : ''}
           </button>
         ))}
       </div>
 
-      {/* Offline Hotspot Voice Cue Banner */}
+      {/* Offline Voice Alert Banner */}
       {activeCue && (
         <div
           className="hud-nudge-banner"
@@ -176,28 +172,38 @@ export function ReplayView({ rides, onGoToRide }: ReplayViewProps) {
             gap: 4,
           }}
         >
-          <div className="row" style={{ gap: 8 }}>
+          <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
             <Volume2 size={17} color="var(--accent)" aria-hidden="true" />
             <span>{activeCue.cueText}</span>
-            {activeCue.is_simulated && <Badge tone="simulated">SIM</Badge>}
+            {activeCue.is_simulated && (
+              <Badge tone="simulated" title="Simulated demo data">
+                DEMO DATA
+              </Badge>
+            )}
           </div>
           <div className="small muted tabular" style={{ fontWeight: 400 }}>
-            Offline cached cell {activeCue.cellId} · ~{activeCue.distanceMeters} m ·{' '}
-            {activeCue.eventCount} events / {activeCue.uniqueRiders} riders
+            About {activeCue.distanceMeters} m ahead · Saved on phone for offline use (
+            {activeCue.eventCount} trips/alerts by {activeCue.uniqueRiders} riders)
           </div>
         </div>
       )}
 
       <Card
-        title="Trace Replay"
-        subtitle="Inspect raw signals, 300 m trim & offline hotspot cues."
-        headerRight={ride.is_simulated ? <Badge tone="simulated">SIMULATED</Badge> : undefined}
+        title="Trip Replay"
+        subtitle="See your speed along the trip and preview voice alerts."
+        headerRight={
+          ride.is_simulated ? (
+            <Badge tone="simulated" title="Simulated demo data">
+              DEMO DATA
+            </Badge>
+          ) : undefined
+        }
       >
         <svg
           viewBox="0 0 360 112"
           width="100%"
           role="img"
-          aria-label="Speed profile trace"
+          aria-label="Speed chart for this trip"
           style={{ display: 'block', marginBottom: 8 }}
         >
           <polyline
@@ -243,14 +249,12 @@ export function ReplayView({ rides, onGoToRide }: ReplayViewProps) {
             setIndex(Number(e.target.value));
           }}
           className="range-input"
-          aria-label="Replay timeline scrubber"
+          aria-label="Slide to move through the trip"
         />
 
-        <div className="row-between small muted tabular" style={{ marginBottom: 12 }}>
-          <span>+{formatDuration(sample.offsetSec)}</span>
-          <span>
-            Sample {index + 1} / {ride.samples.length}
-          </span>
+        <div className="row-between small muted tabular" style={{ marginBottom: 14 }}>
+          <span>{formatDuration(sample.offsetSec)} in</span>
+          <strong style={{ color: 'var(--text)' }}>{sample.speedKmh} km/h</strong>
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: 10 }}>
@@ -266,14 +270,14 @@ export function ReplayView({ rides, onGoToRide }: ReplayViewProps) {
               setPlaying((p) => !p);
             }}
           >
-            {playing ? 'Pause' : 'Play Trace'}
+            {playing ? 'Pause' : 'Play Trip'}
           </BigButton>
           <BigButton
             variant="secondary"
             size="md"
             block={false}
             icon={<RotateCcw size={18} />}
-            aria-label="Reset replay"
+            aria-label="Start over"
             onClick={() => {
               setPlaying(false);
               setIndex(0);
@@ -284,19 +288,40 @@ export function ReplayView({ rides, onGoToRide }: ReplayViewProps) {
             Reset
           </BigButton>
         </div>
+
+        {activeEvent && (
+          <div
+            style={{
+              marginTop: 14,
+              border: '1px solid var(--border)',
+              borderRadius: 12,
+              background: 'var(--bg-elevated)',
+              padding: 12,
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'flex-start',
+              gap: 6,
+            }}
+          >
+            <Badge tone={activeEvent.severity === 'risky' ? 'risky' : 'caution'}>
+              {EVENT_LABELS[activeEvent.type]}
+            </Badge>
+            <div className="small muted">{activeEvent.message}</div>
+          </div>
+        )}
       </Card>
 
       <Card
-        title="Offline Voice Heads-Up"
-        subtitle={`${cachedCells.length} cached k-anonymous cells (${cacheSource})`}
+        title="Voice Road Alerts"
+        subtitle={`${cachedCells.length} busy spots saved on your phone — works even without internet.`}
         headerRight={
           voiceEnabled && speechSupported ? (
             <Badge tone="smooth" icon={<Volume2 size={12} />}>
-              Speech on
+              Voice on
             </Badge>
           ) : (
             <Badge tone="neutral" icon={<VolumeX size={12} />}>
-              Visual only
+              Banner only
             </Badge>
           )
         }
@@ -304,11 +329,11 @@ export function ReplayView({ rides, onGoToRide }: ReplayViewProps) {
         <div className="stack-sm">
           <Toggle
             id="replay-voice-cue"
-            label="Web Speech API voice cue"
+            label="Speak alerts out loud"
             description={
               speechSupported
-                ? 'Speaks calm warning ("Busy junction ahead, ease off") with 60s cooldown.'
-                : 'Speech API unavailable here; visual banner fallback active.'
+                ? 'Says a short calm reminder near busy junctions (max once a minute).'
+                : 'Voice is unavailable here — you will still see a calm banner.'
             }
             checked={voiceEnabled}
             onChange={setVoiceEnabled}
@@ -320,65 +345,48 @@ export function ReplayView({ rides, onGoToRide }: ReplayViewProps) {
             disabled={cachedCells.length === 0}
             onClick={triggerCuePreview}
           >
-            {firstHotspotIndex >= 0
-              ? 'Jump to Hotspot & Test Cue'
-              : 'Test Offline Voice Cue'}
+            {firstHotspotIndex >= 0 ? 'Preview Voice Alert' : 'Test Voice Alert'}
           </BigButton>
         </div>
       </Card>
 
-      <Card title="Sample Telemetry">
-        <div className="stat-grid">
-          <StatTile label="Speed" value={`${sample.speedKmh} km/h`} accent="accent" />
-          <StatTile label="Fwd accel" value={`${sample.accelForwardMs2} m/s²`} />
-          <StatTile label="Lat accel" value={`${sample.accelLateralMs2} m/s²`} />
-          <StatTile label="Vert jolt" value={`${sample.accelVerticalMs2} m/s²`} />
-        </div>
-        {activeEvent && (
-          <div
-            style={{
-              marginTop: 12,
-              border: '1px solid var(--border)',
-              borderRadius: 'var(--radius-sm)',
-              background: 'var(--bg-elevated)',
-              padding: 10,
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'flex-start',
-              gap: 6,
-            }}
-          >
-            <Badge tone={activeEvent.severity === 'risky' ? 'risky' : 'caution'}>
-              Event: {EVENT_LABELS[activeEvent.type]}
-            </Badge>
-            <div className="small muted">{activeEvent.message}</div>
-          </div>
-        )}
-      </Card>
-
       <Card
-        title="Privacy Geofence Trim"
-        subtitle="Verified locally before any upload."
+        title="Home & office hidden"
+        subtitle="First and last 300 m of every trip are removed so your exact start/end is never saved."
         headerRight={
           <Badge tone="smooth" icon={<ShieldCheck size={13} />}>
-            {ride.trimSummary.verified ? 'Verified' : 'Check'}
+            {ride.trimSummary.verified ? 'Protected' : 'Check'}
           </Badge>
         }
       >
         <div className="small muted tabular stack-sm">
           <div>
-            Start trimmed: <strong>{ride.trimSummary.startTrimActualM} m</strong> (
-            {ride.trimSummary.removedStartCount} points removed)
+            Start removed: <strong>{ride.trimSummary.startTrimActualM} m</strong>
           </div>
           <div>
-            End trimmed: <strong>{ride.trimSummary.endTrimActualM} m</strong> (
-            {ride.trimSummary.removedEndCount} points removed)
-          </div>
-          <div>
-            Kept for summary: <strong>{ride.trimSummary.trimmedCount}</strong> /{' '}
-            {ride.trimSummary.originalCount} samples
+            End removed: <strong>{ride.trimSummary.endTrimActualM} m</strong>
           </div>
         </div>
+
+        <button
+          type="button"
+          className="rr-btn rr-btn--ghost rr-btn--block"
+          style={{ minHeight: 40, justifyContent: 'space-between', padding: '0 10px', marginTop: 10 }}
+          aria-expanded={showTech}
+          onClick={() => setShowTech((v) => !v)}
+        >
+          <span className="small">Technical details</span>
+          {showTech ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+        </button>
+
+        {showTech && (
+          <div className="stat-grid" style={{ marginTop: 10 }}>
+            <StatTile label="Speed" value={`${sample.speedKmh} km/h`} accent="accent" />
+            <StatTile label="Forward force" value={`${sample.accelForwardMs2} m/s²`} />
+            <StatTile label="Sideways lean" value={`${sample.accelLateralMs2} m/s²`} />
+            <StatTile label="Road bump" value={`${sample.accelVerticalMs2} m/s²`} />
+          </div>
+        )}
       </Card>
     </div>
   );

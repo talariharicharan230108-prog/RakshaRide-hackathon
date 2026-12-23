@@ -41,11 +41,11 @@ export function getEffectiveThresholds(
 }
 
 const EVENT_MESSAGES: Record<EventType, string> = {
-  harshBrake: 'Ease off earlier — hard braking detected.',
-  harshAccel: 'Roll on smoothly — sharp acceleration.',
-  sharpTurn: 'Slow slightly before cornering.',
-  highSpeedBurst: 'Pace spiked — hold a steady speed.',
-  roughRoad: 'Rough patch jolts — scan road ahead.',
+  harshBrake: 'Brake a little earlier — sudden stop.',
+  harshAccel: 'Roll the throttle gently for smoother pickup.',
+  sharpTurn: 'Slow down a bit before turning.',
+  highSpeedBurst: 'Hold a steady speed — safer ahead.',
+  roughRoad: 'Bumpy patch — watch the road ahead.',
 };
 
 /**

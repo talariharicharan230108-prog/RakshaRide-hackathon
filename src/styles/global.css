@@ -105,10 +105,10 @@ input:focus-visible {
 
 .page-content {
   flex: 1;
-  padding: 16px 16px calc(var(--nav-height) + env(safe-area-inset-bottom) + 24px);
+  padding: 18px 16px calc(var(--nav-height) + env(safe-area-inset-bottom) + 28px);
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
 }
 
 .page-content--hud {
@@ -122,8 +122,8 @@ input:focus-visible {
 .rr-card {
   background: linear-gradient(180deg, var(--surface) 0%, var(--surface-2) 100%);
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: 16px;
+  border-radius: 18px;
+  padding: 20px;
   box-shadow: var(--shadow-card);
 }
 
@@ -138,22 +138,23 @@ input:focus-visible {
 
 .rr-card-header {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 10px;
+  gap: 12px;
+  margin-bottom: 14px;
 }
 
 .rr-card-title {
   margin: 0;
-  font-size: 1rem;
-  font-weight: 650;
-  letter-spacing: -0.01em;
+  font-size: 1.06rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
 }
 
 .rr-card-subtitle {
-  margin: 2px 0 0;
-  font-size: 0.85rem;
+  margin: 3px 0 0;
+  font-size: 0.87rem;
+  line-height: 1.45;
   color: var(--text-muted);
 }
 
@@ -161,17 +162,17 @@ input:focus-visible {
 .stat-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 12px;
 }
 
 .stat-tile {
-  background: var(--surface-2);
+  background: var(--bg-elevated);
   border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 12px 14px;
+  border-radius: 14px;
+  padding: 14px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
 }
 
 .stat-tile-label {
@@ -371,9 +372,9 @@ input:focus-visible {
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 52px;
-  padding: 10px 12px;
-  border-radius: var(--radius-sm);
+  min-height: 54px;
+  padding: 12px 14px;
+  border-radius: 14px;
   border: 1px solid var(--border);
   background: var(--bg-elevated);
   color: var(--text);
@@ -381,6 +382,34 @@ input:focus-visible {
   width: 100%;
   text-align: left;
   transition: border-color 140ms ease, background 140ms ease;
+}
+
+.skip-link-btn {
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  min-height: 44px;
+  cursor: pointer;
+  width: 100%;
+}
+
+.skip-link-btn:hover {
+  color: var(--text);
+}
+
+.privacy-callout {
+  border: 1px solid var(--accent-border);
+  background: var(--accent-soft);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.9rem;
 }
 
 .checklist-item--done {

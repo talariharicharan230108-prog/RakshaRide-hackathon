@@ -2,16 +2,19 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Check,
+  CircleDot,
   CloudRain,
+  Disc,
+  Lightbulb,
   Moon,
   Play,
+  Shield,
   ShieldCheck,
   Smartphone,
   Square,
   Sun,
   Wifi,
   WifiOff,
-  Zap,
 } from 'lucide-react';
 import { APP_CONFIG } from '../lib/config';
 import { evaluateSample } from '../lib/detector';
@@ -35,11 +38,11 @@ interface RideViewProps {
 }
 
 const CHECKLIST_ITEMS = [
-  { key: 'helmet', label: 'Helmet strapped & visor clear' },
-  { key: 'lights', label: 'Headlamp & tail lamp working' },
-  { key: 'brakes', label: 'Front & rear brakes checked' },
-  { key: 'tyres', label: 'Tyre pressure looks right' },
-  { key: 'mount', label: 'Phone securely mounted (not in hand)' },
+  { key: 'helmet', label: 'Helmet strapped', icon: Shield },
+  { key: 'lights', label: 'Headlight & tail light', icon: Lightbulb },
+  { key: 'brakes', label: 'Brakes feel firm', icon: Disc },
+  { key: 'tyres', label: 'Tyre air looks good', icon: CircleDot },
+  { key: 'mount', label: 'Phone in holder', icon: Smartphone },
 ] as const;
 
 interface WakeLockSentinelLike {
@@ -107,7 +110,6 @@ export function RideView({
     return () => onHudActiveChange(false);
   }, [riding, onHudActiveChange]);
 
-  // Pre-load k-anonymous hotspot cache for 100% offline voice/visual heads-up during rides.
   useEffect(() => {
     let active = true;
     fetchHotspotSnapshot(true)
@@ -199,7 +201,6 @@ export function RideView({
           setActiveNudge(null);
         }, 4200);
       } else if (hotspotCells.length > 0) {
-        // Offline k-anonymous hotspot proximity voice cue with cooldown
         const cue = checkHotspotProximity(
           sample.lat,
           sample.lng,
@@ -247,7 +248,6 @@ export function RideView({
     void requestWakeLock();
   };
 
-  // Timer + sensor loop during active ride
   useEffect(() => {
     if (!riding || pendingStop) return;
 
@@ -266,7 +266,6 @@ export function RideView({
           (meters * 0.55) / (111320 * Math.cos((lastSamplePosRef.current.lat * Math.PI) / 180));
         lastSamplePosRef.current = { lat: nextLat, lng: nextLng };
 
-        // Deterministic periodic event triggers during demo HUD run
         const isBrakeBeat = offsetSec > 4 && offsetSec % 14 === 0;
         const isTurnBeat = offsetSec > 8 && offsetSec % 23 === 0;
         const accelFwd = isBrakeBeat ? -3.7 : (speed - lastSpeedRef.current) / 3.6;
@@ -317,7 +316,7 @@ export function RideView({
           });
         },
         (err) => {
-          setGpsError(err.message || 'Location permission unavailable. Switch to Simulated Preview.');
+          setGpsError(err.message || 'Location access is off. Turn on Demo Mode to preview.');
         },
         { enableHighAccuracy: true, maximumAge: 1000, timeout: 10000 },
       );
@@ -443,10 +442,14 @@ export function RideView({
             >
               {getContextLabel(mode)}
             </Badge>
-            {useSimulated && <Badge tone="simulated">SIMULATED</Badge>}
+            {useSimulated && (
+              <Badge tone="simulated" title="Simulated demo data">
+                DEMO DATA
+              </Badge>
+            )}
           </div>
 
-          <div className="row" title={isOnline ? 'Online' : 'Offline — running locally'}>
+          <div className="row" title={isOnline ? 'Online' : 'Working offline'}>
             <span
               style={{
                 width: 9,
@@ -460,30 +463,30 @@ export function RideView({
           </div>
         </div>
 
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 18 }}>
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 20 }}>
           <StatusRing
             speedKmh={speedKmh}
             status={hudStatus}
-            statusText={hudStatus === 'caution' ? 'Ease Off' : 'Smooth'}
+            statusText={hudStatus === 'caution' ? 'Slow Down Slightly' : 'Smooth Ride'}
           />
 
-          <div className="row" style={{ justifyContent: 'center', gap: 16 }}>
+          <div className="row" style={{ justifyContent: 'center', gap: 20 }}>
             <div style={{ textAlign: 'center' }}>
               <div className="small muted">Smooth streak</div>
-              <div className="tabular" style={{ fontSize: '1.35rem', fontWeight: 750 }}>
+              <div className="tabular" style={{ fontSize: '1.4rem', fontWeight: 750 }}>
                 {formatDuration(streakSec)}
               </div>
             </div>
-            <div style={{ width: 1, height: 32, background: 'var(--border)' }} />
+            <div style={{ width: 1, height: 34, background: 'var(--border)' }} />
             <div style={{ textAlign: 'center' }}>
-              <div className="small muted">Ride time</div>
-              <div className="tabular" style={{ fontSize: '1.35rem', fontWeight: 750 }}>
+              <div className="small muted">Time riding</div>
+              <div className="tabular" style={{ fontSize: '1.4rem', fontWeight: 750 }}>
                 {formatDuration(elapsedSec)}
               </div>
             </div>
           </div>
 
-          <div style={{ minHeight: 50, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div style={{ minHeight: 54, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             {activeNudge ? (
               <div className="hud-nudge-banner" role="alert">
                 <AlertTriangle size={18} color="var(--caution)" aria-hidden="true" />
@@ -497,7 +500,7 @@ export function RideView({
             ) : (
               <div className="small muted" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                 <Smartphone size={14} aria-hidden="true" />
-                <span>{wakeLockActive ? 'Screen wake lock active' : 'Keep screen visible while mounted'}</span>
+                <span>{wakeLockActive ? 'Screen stays on while riding' : 'Keep phone mounted and visible'}</span>
               </div>
             )}
           </div>
@@ -507,7 +510,7 @@ export function RideView({
           <BigButton
             variant="danger"
             size="lg"
-            icon={<Square size={20} fill="currentColor" aria-hidden="true" />}
+            icon={<Square size={18} fill="currentColor" aria-hidden="true" />}
             onClick={triggerStopWithUndo}
             onPointerDown={beginHoldStop}
             onPointerUp={cancelHoldStop}
@@ -516,7 +519,7 @@ export function RideView({
             disabled={Boolean(pendingStop)}
           >
             <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%' }}>
-              <span>{pendingStop ? 'Stopping ride…' : 'Stop Ride'}</span>
+              <span>{pendingStop ? 'Ending ride…' : 'End Ride'}</span>
               {holdPct > 0 && (
                 <span className="hold-progress-track">
                   <span className="hold-progress-bar" style={{ width: `${holdPct}%` }} />
@@ -525,15 +528,15 @@ export function RideView({
             </span>
           </BigButton>
           <div className="small muted" style={{ textAlign: 'center', marginTop: 6 }}>
-            Tap to stop (4s undo) or hold to confirm
+            Tap to end (4 sec to undo) or press and hold
           </div>
         </div>
 
         {pendingStop && (
           <Toast
             hud
-            message="Ride paused — saving summary in 4s"
-            actionLabel="Undo"
+            message="Ride paused — saving your trip in 4 sec"
+            actionLabel="Keep Riding"
             onAction={undoStop}
           />
         )}
@@ -541,24 +544,25 @@ export function RideView({
     );
   }
 
-  // Pre-Ride Briefing Screen
+  // Friendly Pre-Ride Check Screen
   return (
     <div className="page-content">
       <Card
-        title="Pre-Ride Briefing"
-        subtitle="Quick 15-second check before you roll out."
+        title="Ready to ride?"
+        subtitle="Quick 15-second check before you start."
         headerRight={
           <Badge
             tone={isNight || isRain ? 'accent' : 'neutral'}
             icon={isRain ? <CloudRain size={13} /> : isNight ? <Moon size={13} /> : <Sun size={13} />}
           >
-            {autoNight && isNight ? 'Auto Night' : getContextLabel(mode)}
+            {getContextLabel(mode)}
           </Badge>
         }
       >
         <div className="stack-sm">
           {CHECKLIST_ITEMS.map((item) => {
             const done = checklist[item.key];
+            const Icon = item.icon;
             return (
               <button
                 key={item.key}
@@ -567,62 +571,69 @@ export function RideView({
                 aria-pressed={done}
                 onClick={() => setChecklist((prev) => ({ ...prev, [item.key]: !prev[item.key] }))}
               >
+                <Icon size={18} color={done ? 'var(--accent)' : 'var(--text-muted)'} aria-hidden="true" />
+                <span style={{ fontWeight: 600, flex: 1 }}>{item.label}</span>
                 <span className="checklist-box" aria-hidden="true">
                   {done && <Check size={15} strokeWidth={3} />}
                 </span>
-                <span style={{ fontWeight: 550 }}>{item.label}</span>
               </button>
             );
           })}
         </div>
-        <div className="row-between small muted" style={{ marginTop: 10 }}>
+
+        <div className="row-between small muted" style={{ marginTop: 12 }}>
           <span className="tabular">
-            {checkedCount} / {CHECKLIST_ITEMS.length} checked
+            {checkedCount} of {CHECKLIST_ITEMS.length} done
           </span>
-          <span className="row" style={{ gap: 4 }}>
+          <span className="row" style={{ gap: 5 }}>
             <ShieldCheck size={14} color="var(--accent)" />
-            300 m privacy trim active
+            Home &amp; office hidden
           </span>
         </div>
       </Card>
 
-      <Card title="Ride Context & Mode" subtitle="Thresholds adapt calmly for visibility and grip.">
+      <Card title="Road conditions" subtitle="Alerts gently adjust for night or wet roads.">
         <div className="stack-sm">
           <Toggle
             id="mode-night"
-            label="Night mode"
-            description={autoNight ? 'Suggested from current time (7 PM–6 AM).' : 'Dark glare-free cockpit.'}
+            label="Night ride"
+            description="Dark glare-free screen for evening & night."
             checked={isNight}
             onChange={setIsNight}
           />
           <Toggle
             id="mode-rain"
             label="Rain / wet roads"
-            description="Slightly tighter caution margin for slick surfaces."
+            description="Earlier reminders when roads are slippery."
             checked={isRain}
             onChange={setIsRain}
           />
           <Toggle
             id="mode-sim"
-            label="Simulated sensor preview"
-            description="Runs deterministic demo telemetry (tagged SIMULATED)."
+            label="Demo Mode (Simulated)"
+            description="Practice with pretend road speeds — no GPS needed."
             checked={useSimulated}
             onChange={setUseSimulated}
           />
         </div>
       </Card>
 
-      <div className="stack-sm">
+      <div className="stack-sm" style={{ gap: 4 }}>
         <BigButton
           variant="primary"
           size="lg"
-          icon={checkedCount === CHECKLIST_ITEMS.length ? <Play size={20} fill="currentColor" /> : <Zap size={20} />}
+          icon={<Play size={19} fill="currentColor" />}
           onClick={startRide}
         >
-          {checkedCount === CHECKLIST_ITEMS.length ? 'Start Ride' : 'Skip & Start Ride'}
+          Start Ride
         </BigButton>
+        {checkedCount < CHECKLIST_ITEMS.length && (
+          <button type="button" className="skip-link-btn" onClick={startRide}>
+            Skip checklist
+          </button>
+        )}
         <div className="small muted" style={{ textAlign: 'center' }}>
-          All data stays on this device. No names, phones, or raw GPS uploaded.
+          Stays on your phone. No name, phone number, or home location saved.
         </div>
       </div>
     </div>

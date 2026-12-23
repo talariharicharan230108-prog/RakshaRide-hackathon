@@ -24,10 +24,10 @@ type TabId = 'ride' | 'summary' | 'coach' | 'replay' | 'privacy';
 
 const TABS: ReadonlyArray<{ id: TabId; label: string; icon: typeof Gauge }> = [
   { id: 'ride', label: 'Ride', icon: Gauge },
-  { id: 'summary', label: 'Summary', icon: ClipboardList },
-  { id: 'coach', label: 'Coach', icon: BarChart3 },
+  { id: 'summary', label: 'Trips', icon: ClipboardList },
+  { id: 'coach', label: 'Tips', icon: BarChart3 },
   { id: 'replay', label: 'Replay', icon: PlayCircle },
-  { id: 'privacy', label: 'Privacy', icon: Shield },
+  { id: 'privacy', label: 'Safety', icon: Shield },
 ];
 
 export function App() {
@@ -96,8 +96,8 @@ export function App() {
       setActiveTab('summary');
       showToast(
         ride.distanceKm < APP_CONFIG.scoring.minDistanceKm
-          ? 'Ride saved (under 1 km — score withheld)'
-          : 'Ride saved — viewing summary',
+          ? 'Trip saved — ride at least 1 km next time to see your score'
+          : 'Trip saved — here is your summary',
       );
     },
     [showToast],
@@ -123,7 +123,7 @@ export function App() {
       riderPseudoId: generatePseudoRiderId(),
       riderIdRotatedAt: Date.now(),
     });
-    showToast('Generated new pseudonymous rider ID');
+    showToast('Your anonymous rider code has been changed');
   }, [handleUpdateSettings, showToast]);
 
   const handleLoadDemoRides = useCallback(() => {
@@ -131,7 +131,7 @@ export function App() {
     setRides(seeded);
     saveRides(seeded);
     setSelectedRideId(seeded[0]?.id ?? null);
-    showToast('Loaded 5 SIMULATED demo rides');
+    showToast('Loaded 5 demo trips (simulated)');
   }, [settings.riderPseudoId, showToast]);
 
   const handleDeleteAllData = useCallback(async () => {
@@ -147,16 +147,16 @@ export function App() {
           body: JSON.stringify({ rider_pseudo_id: prevId, deletion_token: prevToken }),
           signal: AbortSignal.timeout(2500),
         });
-        if (res.ok) remoteMsg = ' + server cascade confirmed';
+        if (res.ok) remoteMsg = ' and from server';
       } catch {
-        remoteMsg = ' (server offline — local wipe completed)';
+        remoteMsg = ' (offline — cleared on phone)';
       }
     }
     const { removedRides, settings: fresh } = wipeAllLocalData();
     setRides([]);
     setSelectedRideId(null);
     setSettings(fresh);
-    showToast(`Deleted ${removedRides} local ride${removedRides === 1 ? '' : 's'} & rotated keys${remoteMsg}`);
+    showToast(`Erased ${removedRides} trip${removedRides === 1 ? '' : 's'}${remoteMsg}`);
   }, [settings.deletionTokenLocal, settings.optInSync, settings.riderPseudoId, showToast]);
 
   if (showDashboard) {
@@ -164,9 +164,7 @@ export function App() {
       <DashboardView
         onBackToCockpit={() => {
           setShowDashboard(false);
-          if (window.location.hash === '#dashboard') {
-            window.history.replaceState(null, '', window.location.pathname);
-          }
+          window.history.replaceState(null, '', window.location.pathname);
         }}
       />
     );
@@ -193,16 +191,21 @@ export function App() {
               </Badge>
             )}
             {simulatedCount > 0 && activeTab !== 'privacy' && (
-              <Badge tone="simulated">SIM</Badge>
+              <Badge tone="simulated" title="Simulated demo data">
+                DEMO DATA
+              </Badge>
             )}
             <button
               type="button"
               className="fleet-link-btn"
-              onClick={() => setShowDashboard(true)}
-              aria-label="Open Fleet Safety Dashboard"
+              onClick={() => {
+                setShowDashboard(true);
+                window.history.replaceState(null, '', `${window.location.pathname}?view=dashboard`);
+              }}
+              aria-label="Open City Safety Map"
             >
               <Map size={12} aria-hidden="true" />
-              <span>Fleet</span>
+              <span>City Map</span>
             </button>
           </div>
         </header>

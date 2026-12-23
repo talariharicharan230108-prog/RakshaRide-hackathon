@@ -11,14 +11,14 @@ describe('scoring & nudge rate', () => {
     const res = computeSafetyScore([{ type: 'harshBrake' }], 0.85, 'clear');
     expect(res.eligible).toBe(false);
     expect(res.score).toBeNull();
-    expect(res.rating).toBe('Insufficient Data');
+    expect(res.rating).toBe('Short Ride');
   });
 
-  it('returns 100 Smooth for an event-free ride >= 1 km', () => {
+  it('returns 100 Great for an event-free ride >= 1 km', () => {
     const res = computeSafetyScore([], 5.0, 'clear');
     expect(res.eligible).toBe(true);
     expect(res.score).toBe(100);
-    expect(res.rating).toBe('Smooth');
+    expect(res.rating).toBe('Great');
     expect(res.topDrivers).toHaveLength(0);
   });
 
@@ -47,7 +47,7 @@ describe('scoring & nudge rate', () => {
     const events = Array.from({ length: 40 }, () => ({ type: 'highSpeedBurst' as const }));
     const res = computeSafetyScore(events, 1.0, 'night_rain');
     expect(res.score).toBe(0);
-    expect(res.rating).toBe('Caution');
+    expect(res.rating).toBe('Take Care');
   });
 
   it('computes nudge useful rate accurately', () => {

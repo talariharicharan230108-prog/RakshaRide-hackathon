@@ -11,12 +11,12 @@ interface TimelineProps {
 }
 
 export function Timeline({ events }: TimelineProps) {
-  const [openId, setOpenId] = useState<string | null>(events[0]?.id ?? null);
+  const [techOpenId, setTechOpenId] = useState<string | null>(null);
 
   if (events.length === 0) {
     return (
       <div className="small muted" style={{ padding: '8px 0' }}>
-        No caution events triggered during this ride.
+        Nice and smooth — no alerts during this trip.
       </div>
     );
   }
@@ -24,16 +24,9 @@ export function Timeline({ events }: TimelineProps) {
   return (
     <div className="rr-timeline" role="list">
       {events.map((evt) => {
-        const expanded = openId === evt.id;
+        const showTech = techOpenId === evt.id;
         return (
-          <button
-            key={evt.id}
-            type="button"
-            role="listitem"
-            className="rr-timeline-item"
-            aria-expanded={expanded}
-            onClick={() => setOpenId(expanded ? null : evt.id)}
-          >
+          <div key={evt.id} role="listitem" className="rr-timeline-item" style={{ cursor: 'default' }}>
             <div className="rr-timeline-top">
               <div className="row" style={{ minWidth: 0 }}>
                 <Badge
@@ -48,39 +41,56 @@ export function Timeline({ events }: TimelineProps) {
                 >
                   {EVENT_LABELS[evt.type]}
                 </Badge>
-                <span className="small muted tabular">+{formatDuration(evt.offsetSec)}</span>
+                <span className="small muted tabular">{formatDuration(evt.offsetSec)} in</span>
               </div>
-              {expanded ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
+              <span className="small muted">{getContextLabel(evt.mode)}</span>
             </div>
 
             <div className="small" style={{ color: 'var(--text)' }}>
               {evt.message}
             </div>
 
-            {expanded && (
+            <button
+              type="button"
+              className="rr-btn rr-btn--ghost"
+              style={{
+                minHeight: 36,
+                padding: '0 10px',
+                fontSize: '0.8rem',
+                justifyContent: 'space-between',
+                width: '100%',
+              }}
+              aria-expanded={showTech}
+              onClick={() => setTechOpenId(showTech ? null : evt.id)}
+            >
+              <span>Technical details</span>
+              {showTech ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+            </button>
+
+            {showTech && (
               <div className="rr-timeline-detail tabular">
                 <div>
-                  <span className="muted">Triggered: </span>
+                  <span className="muted">Measured: </span>
                   <strong>
                     {evt.triggeredThreshold.observed} {evt.triggeredThreshold.unit}
                   </strong>
                 </div>
                 <div>
-                  <span className="muted">Threshold: </span>
+                  <span className="muted">Alert limit: </span>
                   <strong>
                     {evt.triggeredThreshold.threshold} {evt.triggeredThreshold.unit}
                   </strong>
                 </div>
                 <div>
-                  <span className="muted">Forward accel: </span>
+                  <span className="muted">Forward force: </span>
                   {evt.rawSignals.accelForwardMs2} m/s²
                 </div>
                 <div>
-                  <span className="muted">Lateral accel: </span>
+                  <span className="muted">Sideways lean: </span>
                   {evt.rawSignals.accelLateralMs2} m/s²
                 </div>
                 <div>
-                  <span className="muted">Vertical jolt: </span>
+                  <span className="muted">Road bump: </span>
                   {evt.rawSignals.accelVerticalMs2} m/s²
                 </div>
                 <div>
@@ -88,16 +98,16 @@ export function Timeline({ events }: TimelineProps) {
                   {evt.rawSignals.speedKmh} km/h
                 </div>
                 <div>
-                  <span className="muted">Heading Δ: </span>
+                  <span className="muted">Turn angle: </span>
                   {evt.rawSignals.headingDeltaDeg}°
                 </div>
                 <div>
-                  <span className="muted">Mode: </span>
-                  {getContextLabel(evt.mode)} ({evt.mountMode})
+                  <span className="muted">Phone spot: </span>
+                  {evt.mountMode}
                 </div>
               </div>
             )}
-          </button>
+          </div>
         );
       })}
     </div>

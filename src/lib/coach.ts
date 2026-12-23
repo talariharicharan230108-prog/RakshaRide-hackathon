@@ -90,40 +90,40 @@ export function generateRuleBasedTips(
       case 'harshBrake':
         tips.push({
           id: 'tip-harsh-brake',
-          title: 'Build a bigger front buffer',
-          body: `${topType.count} hard braking events (${topType.per100Km}/100 km). Leaving one extra bike-length before busy junctions lets you coast smoothly instead of grabbing the lever.`,
+          title: 'Brake early at junctions',
+          body: `Steady braking before junctions saves fuel and keeps you safe (${topType.count} sudden stops so far).`,
           focus: 'harshBrake',
         });
         break;
       case 'sharpTurn':
         tips.push({
           id: 'tip-sharp-turn',
-          title: 'Settle before the corner',
-          body: `${topType.count} sharp cornering events (${topType.per100Km}/100 km). Ease off the throttle before entering intersections so mid-turn lean stays calm on loose gravel or painted lines.`,
+          title: 'Slow down before corners',
+          body: `Easing off before a turn gives better grip on loose sand and paint (${topType.count} sharp turns).`,
           focus: 'sharpTurn',
         });
         break;
       case 'harshAccel':
         tips.push({
           id: 'tip-harsh-accel',
-          title: 'Roll on the throttle gently',
-          body: `${topType.count} sharp acceleration events (${topType.per100Km}/100 km). Progressive throttle starts improve traction on wet patches and keep you steadier in mixed traffic.`,
+          title: 'Smooth, steady starts',
+          body: `Gentle pickup in traffic saves petrol and keeps your ride balanced (${topType.count} fast pickups).`,
           focus: 'harshAccel',
         });
         break;
       case 'highSpeedBurst':
         tips.push({
           id: 'tip-speed-surge',
-          title: 'Hold a steady cruising pace',
-          body: `${topType.count} sudden speed surges (${topType.per100Km}/100 km). Steady pacing cuts sudden braking ahead and leaves more time to scan side-street entries.`,
+          title: 'Keep a steady pace',
+          body: `A calm, steady speed gives extra time when autos or pedestrians step out (${topType.count} bursts).`,
           focus: 'highSpeedBurst',
         });
         break;
       case 'roughRoad':
         tips.push({
           id: 'tip-rough-road',
-          title: 'Scan pavement early',
-          body: `${topType.count} rough-patch jolts (${topType.per100Km}/100 km). Spot speed breakers and potholes sooner and slow smoothly before the suspension loads up.`,
+          title: 'Spot bumps a bit sooner',
+          body: `Slowing gently before potholes and breakers protects your tyres and back (${topType.count} bumps).`,
           focus: 'roughRoad',
         });
         break;
@@ -133,15 +133,15 @@ export function generateRuleBasedTips(
   if (rainRides.length > 0) {
     tips.push({
       id: 'tip-rain-margin',
-      title: 'Extra margin on wet roads',
-      body: `You logged ${rainRides.length} wet-condition ride${rainRides.length > 1 ? 's' : ''}. Double your following gap and avoid sudden front-brake input over painted crossings and manhole covers.`,
+      title: 'Extra gap on wet roads',
+      body: `Keep double distance in the rain — zebra lines and manhole covers get slippery fast.`,
       focus: 'rain',
     });
   } else if (nightRides.length > 0) {
     tips.push({
       id: 'tip-night-scan',
-      title: 'Stay relaxed after dark',
-      body: `You logged ${nightRides.length} night ride${nightRides.length > 1 ? 's' : ''}. Dip high beams for oncoming riders and keep your pace calm enough to stop within your headlamp throw.`,
+      title: 'Take it easy at night',
+      body: `Use low beam for oncoming riders and ride slow enough to stop inside your headlight view.`,
       focus: 'night',
     });
   }
@@ -149,8 +149,8 @@ export function generateRuleBasedTips(
   if (tips.length < 2 && totalKm > 0) {
     tips.push({
       id: 'tip-consistent-checks',
-      title: 'Keep pre-ride checks quick',
-      body: 'A 15-second pause for helmet strap, tyre pressure, and tail lamp check prevents more roadside surprises than any phone alert.',
+      title: 'A 15-second check helps',
+      body: 'Checking your helmet strap, tyres, and tail light prevents most small surprises on the road.',
       focus: 'general',
     });
   }
@@ -159,8 +159,8 @@ export function generateRuleBasedTips(
     const second = typeBuckets[1];
     tips.push({
       id: `tip-secondary-${second.type}`,
-      title: `Watch ${second.label.toLowerCase()}`,
-      body: `Your second most common signal is ${second.label.toLowerCase()} (${second.count} events). Smooth transitions here give the biggest lift to your riding comfort.`,
+      title: `Keep an eye on ${second.label.toLowerCase()}`,
+      body: `Easing up on ${second.label.toLowerCase()} (${second.count} times) will make your daily commute feel smoother.`,
       focus: second.type,
     });
   }
@@ -193,7 +193,7 @@ export function computeWeekOverWeekBadge(
       eligible: false,
       direction: 'none',
       deltaEventsPer100Km: null,
-      label: `Need ${minKm.toFixed(0)}+ km in both weeks for trend`,
+      label: `Ride ${minKm.toFixed(0)}+ km each week to see progress`,
     };
   }
 
@@ -209,7 +209,7 @@ export function computeWeekOverWeekBadge(
       eligible: true,
       direction: 'improved',
       deltaEventsPer100Km: delta,
-      label: `${Math.abs(delta)} fewer events/100 km vs last week`,
+      label: `${Math.abs(delta)} fewer alerts / 100 km than last week`,
     };
   }
   if (delta >= 3) {
@@ -217,14 +217,14 @@ export function computeWeekOverWeekBadge(
       eligible: true,
       direction: 'regressed',
       deltaEventsPer100Km: delta,
-      label: `${delta} more events/100 km vs last week`,
+      label: `${delta} more alerts / 100 km than last week`,
     };
   }
   return {
     eligible: true,
     direction: 'steady',
     deltaEventsPer100Km: delta,
-    label: 'Holding steady vs last week',
+    label: 'Same steady pace as last week',
   };
 }
 
