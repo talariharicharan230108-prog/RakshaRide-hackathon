@@ -1,0 +1,58 @@
+{
+  "appName": "RakshaRide",
+  "version": "0.4.0",
+  "pilotZone": {
+    "city": "Bengaluru",
+    "area": "Indiranagar",
+    "label": "Bengaluru, Indiranagar (default — update to your target pilot area)",
+    "bounds": {
+      "minLat": 12.958,
+      "maxLat": 12.988,
+      "minLng": 77.624,
+      "maxLng": 77.658
+    },
+    "center": {
+      "lat": 12.9719,
+      "lng": 77.6412
+    },
+    "gridCellMeters": 250
+  },
+  "privacy": {
+    "geofenceTrimMeters": 300,
+    "kAnonymityMinEvents": 5,
+    "kAnonymityMinRiders": 3,
+    "optInSyncDefault": false,
+    "collectNamesOrPhones": false,
+    "uploadRawGpsTraces": false
+  },
+  "scoring": {
+    "minDistanceKm": 1.0,
+    "weights": {
+      "harshBrake": 6,
+      "harshAccel": 4,
+      "sharpTurn": 5,
+      "highSpeedBurst": 7,
+      "roughRoad": 2
+    },
+    "contextMultiplier": {
+      "clear": 1.0,
+      "night": 1.15,
+      "rain": 1.25,
+      "nightAndRain": 1.35
+    }
+  },
+  "hud": {
+    "speedUnit": "km/h",
+    "stopHoldMs": 600,
+    "undoWindowMs": 4000,
+    "nightStartHour": 19,
+    "nightEndHour": 6
+  },
+  "coach": {
+    "minRidesForTips": 2,
+    "minKmForWeeklyTrend": 5.0
+  },
+  "dataFlags": {
+    "defaultSimulated": true
+  }
+}
