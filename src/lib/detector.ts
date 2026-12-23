@@ -57,8 +57,18 @@ export function evaluateSample(
   mountMode: MountMode,
   lastTriggeredByType: Partial<Record<EventType, number>>,
   idPrefix = 'evt',
+  thresholdScale = 1.0,
 ): RideEvent | null {
-  const t = getEffectiveThresholds(mode, mountMode);
+  const base = getEffectiveThresholds(mode, mountMode);
+  const t: DetectorThresholds = {
+    harshBrakeMs2: base.harshBrakeMs2 * thresholdScale,
+    harshAccelMs2: base.harshAccelMs2 * thresholdScale,
+    sharpTurnLatMs2: base.sharpTurnLatMs2 * thresholdScale,
+    // Scale speed delta above 30 km/h urban baseline so sweep behaves monotonically
+    highSpeedBurstKmh: 30 + (base.highSpeedBurstKmh - 30) * thresholdScale,
+    roughRoadVertMs2: base.roughRoadVertMs2 * thresholdScale,
+    cooldownSec: base.cooldownSec,
+  };
   const candidates: Array<{
     type: EventType;
     severity: 'caution' | 'risky';
@@ -174,12 +184,20 @@ export function detectEventsInTrace(
   mode: ContextMode,
   mountMode: MountMode,
   idPrefix = 'evt',
+  thresholdScale = 1.0,
 ): RideEvent[] {
   const lastTriggeredByType: Partial<Record<EventType, number>> = {};
   const events: RideEvent[] = [];
 
   for (const sample of samples) {
-    const evt = evaluateSample(sample, mode, mountMode, lastTriggeredByType, idPrefix);
+    const evt = evaluateSample(
+      sample,
+      mode,
+      mountMode,
+      lastTriggeredByType,
+      idPrefix,
+      thresholdScale,
+    );
     if (evt) {
       lastTriggeredByType[evt.type] = sample.offsetSec;
       events.push(evt);
