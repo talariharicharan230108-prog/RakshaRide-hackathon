@@ -1,0 +1,268 @@
+{
+  "is_simulated": true,
+  "pilot_zone": {
+    "city": "Hyderabad",
+    "area": "Madhapur"
+  },
+  "hotspots": {
+    "cells": [
+      {
+        "cell_id": "g_9_5",
+        "center_lat": 17.451359,
+        "center_lng": 78.380962,
+        "bounds": {
+          "min_lat": 17.450235,
+          "min_lng": 78.379784,
+          "max_lat": 17.452483,
+          "max_lng": 78.38214
+        },
+        "event_count": 19,
+        "unique_riders": 9,
+        "top_event_type": "harshBrake",
+        "type_counts": {
+          "harshBrake": 10,
+          "sharpTurn": 2,
+          "harshAccel": 2,
+          "highSpeedBurst": 1,
+          "roughRoad": 4
+        },
+        "mode_counts": {
+          "night": 8,
+          "rain": 2,
+          "night_rain": 2,
+          "clear": 7
+        },
+        "is_simulated": true,
+        "cue_text": "Busy junction ahead, ease off"
+      },
+      {
+        "cell_id": "g_8_9",
+        "center_lat": 17.44911,
+        "center_lng": 78.390389,
+        "bounds": {
+          "min_lat": 17.447986,
+          "min_lng": 78.389211,
+          "max_lat": 17.450235,
+          "max_lng": 78.391567
+        },
+        "event_count": 13,
+        "unique_riders": 8,
+        "top_event_type": "harshBrake",
+        "type_counts": {
+          "highSpeedBurst": 1,
+          "sharpTurn": 1,
+          "harshBrake": 11
+        },
+        "mode_counts": {
+          "night": 5,
+          "clear": 7,
+          "rain": 1
+        },
+        "is_simulated": true,
+        "cue_text": "Busy junction ahead, ease off"
+      },
+      {
+        "cell_id": "g_3_8",
+        "center_lat": 17.437869,
+        "center_lng": 78.388033,
+        "bounds": {
+          "min_lat": 17.436745,
+          "min_lng": 78.386854,
+          "max_lat": 17.438993,
+          "max_lng": 78.389211
+        },
+        "event_count": 10,
+        "unique_riders": 6,
+        "top_event_type": "sharpTurn",
+        "type_counts": {
+          "sharpTurn": 7,
+          "highSpeedBurst": 3
+        },
+        "mode_counts": {
+          "clear": 2,
+          "night": 6,
+          "rain": 2
+        },
+        "is_simulated": true,
+        "cue_text": "Busy junction ahead, ease off"
+      },
+      {
+        "cell_id": "g_2_6",
+        "center_lat": 17.435621,
+        "center_lng": 78.383319,
+        "bounds": {
+          "min_lat": 17.434497,
+          "min_lng": 78.38214,
+          "max_lat": 17.436745,
+          "max_lng": 78.384497
+        },
+        "event_count": 6,
+        "unique_riders": 5,
+        "top_event_type": "roughRoad",
+        "type_counts": {
+          "harshAccel": 1,
+          "roughRoad": 5
+        },
+        "mode_counts": {
+          "clear": 3,
+          "night": 1,
+          "rain": 1,
+          "night_rain": 1
+        },
+        "is_simulated": true,
+        "cue_text": "Busy junction ahead, ease off"
+      },
+      {
+        "cell_id": "g_4_8",
+        "center_lat": 17.440117,
+        "center_lng": 78.388033,
+        "bounds": {
+          "min_lat": 17.438993,
+          "min_lng": 78.386854,
+          "max_lat": 17.441242,
+          "max_lng": 78.389211
+        },
+        "event_count": 6,
+        "unique_riders": 6,
+        "top_event_type": "sharpTurn",
+        "type_counts": {
+          "sharpTurn": 3,
+          "roughRoad": 3
+        },
+        "mode_counts": {
+          "clear": 3,
+          "night": 3
+        },
+        "is_simulated": true,
+        "cue_text": "Busy junction ahead, ease off"
+      },
+      {
+        "cell_id": "g_2_7",
+        "center_lat": 17.435621,
+        "center_lng": 78.385675,
+        "bounds": {
+          "min_lat": 17.434497,
+          "min_lng": 78.384497,
+          "max_lat": 17.436745,
+          "max_lng": 78.386854
+        },
+        "event_count": 5,
+        "unique_riders": 4,
+        "top_event_type": "roughRoad",
+        "type_counts": {
+          "roughRoad": 3,
+          "highSpeedBurst": 1,
+          "sharpTurn": 1
+        },
+        "mode_counts": {
+          "night": 2,
+          "clear": 3
+        },
+        "is_simulated": true,
+        "cue_text": "Busy junction ahead, ease off"
+      },
+      {
+        "cell_id": "g_8_10",
+        "center_lat": 17.44911,
+        "center_lng": 78.392745,
+        "bounds": {
+          "min_lat": 17.447986,
+          "min_lng": 78.391567,
+          "max_lat": 17.450235,
+          "max_lng": 78.393924
+        },
+        "event_count": 5,
+        "unique_riders": 4,
+        "top_event_type": "harshBrake",
+        "type_counts": {
+          "harshBrake": 4,
+          "sharpTurn": 1
+        },
+        "mode_counts": {
+          "rain": 1,
+          "clear": 3,
+          "night": 1
+        },
+        "is_simulated": true,
+        "cue_text": "Busy junction ahead, ease off"
+      }
+    ],
+    "exposed_count": 7,
+    "suppressed_count": 3,
+    "k_min_events": 5,
+    "k_min_riders": 3,
+    "is_simulated": true,
+    "pilot_zone": {
+      "city": "Hyderabad",
+      "area": "Madhapur"
+    }
+  },
+  "trends": {
+    "is_simulated": true,
+    "ride_count": 53,
+    "unique_riders": 12,
+    "total_km": 208.39,
+    "series": [
+      {
+        "day": "2026-12-13",
+        "distance_km": 24.43,
+        "event_count": 5,
+        "events_per_100_km": 20.5
+      },
+      {
+        "day": "2026-12-14",
+        "distance_km": 20.43,
+        "event_count": 5,
+        "events_per_100_km": 24.5
+      },
+      {
+        "day": "2026-12-15",
+        "distance_km": 6.22,
+        "event_count": 2,
+        "events_per_100_km": 32.2
+      },
+      {
+        "day": "2026-12-16",
+        "distance_km": 14.4,
+        "event_count": 4,
+        "events_per_100_km": 27.8
+      },
+      {
+        "day": "2026-12-17",
+        "distance_km": 19.31,
+        "event_count": 4,
+        "events_per_100_km": 20.7
+      },
+      {
+        "day": "2026-12-18",
+        "distance_km": 44.54,
+        "event_count": 11,
+        "events_per_100_km": 24.7
+      },
+      {
+        "day": "2026-12-19",
+        "distance_km": 62.46,
+        "event_count": 14,
+        "events_per_100_km": 22.4
+      },
+      {
+        "day": "2026-12-20",
+        "distance_km": 40.26,
+        "event_count": 11,
+        "events_per_100_km": 27.3
+      },
+      {
+        "day": "2026-12-21",
+        "distance_km": 38.42,
+        "event_count": 12,
+        "events_per_100_km": 31.2
+      },
+      {
+        "day": "2026-12-22",
+        "distance_km": 37.26,
+        "event_count": 7,
+        "events_per_100_km": 18.8
+      }
+    ]
+  }
+}

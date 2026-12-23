@@ -1,8 +1,9 @@
-const CACHE_NAME = 'raksharide-shell-v4';
+const CACHE_NAME = 'raksharide-shell-v5';
 const APP_SHELL = [
   '/',
   '/index.html',
   '/manifest.json',
+  '/simulated-hotspots.json',
   '/icon-192.svg',
   '/icon-192.png',
   '/icon-512.png',

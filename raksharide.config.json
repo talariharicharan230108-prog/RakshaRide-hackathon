@@ -1,19 +1,19 @@
 {
   "appName": "RakshaRide",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "pilotZone": {
-    "city": "Bengaluru",
-    "area": "Indiranagar",
-    "label": "Bengaluru, Indiranagar (default — update to your target pilot area)",
+    "city": "Hyderabad",
+    "area": "Madhapur",
+    "label": "Hyderabad, Madhapur",
     "bounds": {
-      "minLat": 12.958,
-      "maxLat": 12.988,
-      "minLng": 77.624,
-      "maxLng": 77.658
+      "minLat": 17.430,
+      "maxLat": 17.468,
+      "minLng": 78.368,
+      "maxLng": 78.414
     },
     "center": {
-      "lat": 12.9719,
-      "lng": 77.6412
+      "lat": 17.4483,
+      "lng": 78.3915
     },
     "gridCellMeters": 250
   },
