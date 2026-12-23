@@ -29,6 +29,7 @@ export function DashboardView({ onBackToCockpit }: DashboardViewProps) {
   const [source, setSource] = useState<'api' | 'cache' | 'bundled_offline'>('bundled_offline');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [mapReady, setMapReady] = useState(false);
 
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -65,13 +66,13 @@ export function DashboardView({ onBackToCockpit }: DashboardViewProps) {
     return filterHotspotCells(snapshot.hotspots.cells, typeFilter, modeFilter);
   }, [snapshot, source, typeFilter, modeFilter]);
 
-  // Initialize Leaflet map once
+  // Initialize Leaflet map once the container div is actually mounted (after loading completes)
   useEffect(() => {
-    if (!mapContainerRef.current || mapRef.current) return;
+    if (loading || error || !mapContainerRef.current || mapRef.current) return;
     const { lat, lng } = APP_CONFIG.pilotZone.center;
     const map = L.map(mapContainerRef.current, {
       center: [lat, lng],
-      zoom: 14,
+      zoom: 13,
       scrollWheelZoom: false,
       attributionControl: true,
     });
@@ -83,19 +84,35 @@ export function DashboardView({ onBackToCockpit }: DashboardViewProps) {
 
     layerGroupRef.current = L.layerGroup().addTo(map);
     mapRef.current = map;
+    setMapReady(true);
+
+    // Ensure proper layout calculation after flex/grid settle
+    const resizeTimer = window.setTimeout(() => {
+      map.invalidateSize();
+    }, 60);
 
     return () => {
-      map.remove();
-      mapRef.current = null;
-      layerGroupRef.current = null;
+      window.clearTimeout(resizeTimer);
     };
-  }, []);
+  }, [loading, error]);
 
-  // Re-draw k-anonymous grid cells whenever filters / dataset change
+  // Clean up Leaflet instance on unmount
+  useEffect(
+    () => () => {
+      if (mapRef.current) {
+        mapRef.current.remove();
+        mapRef.current = null;
+        layerGroupRef.current = null;
+      }
+    },
+    [],
+  );
+
+  // Re-draw k-anonymous grid cells whenever filters / dataset change or map mounts
   useEffect(() => {
     const group = layerGroupRef.current;
     const map = mapRef.current;
-    if (!group || !map) return;
+    if (!mapReady || !group || !map) return;
 
     group.clearLayers();
     const bounds = APP_CONFIG.pilotZone.bounds;
@@ -108,7 +125,7 @@ export function DashboardView({ onBackToCockpit }: DashboardViewProps) {
         color: '#14b8a6',
         weight: 1.5,
         dashArray: '6 6',
-        fillOpacity: 0.03,
+        fillOpacity: 0.04,
       },
     ).addTo(group);
 
@@ -124,7 +141,7 @@ export function DashboardView({ onBackToCockpit }: DashboardViewProps) {
           color,
           weight: 2,
           fillColor: color,
-          fillOpacity: 0.36,
+          fillOpacity: 0.42,
         },
       );
       rect.bindTooltip(
@@ -133,7 +150,7 @@ export function DashboardView({ onBackToCockpit }: DashboardViewProps) {
       );
       rect.addTo(group);
     }
-  }, [visibleCells]);
+  }, [mapReady, visibleCells]);
 
   const series = snapshot?.trends.series ?? [];
   const maxRate = Math.max(10, ...series.map((d) => d.events_per_100_km));
@@ -205,7 +222,7 @@ export function DashboardView({ onBackToCockpit }: DashboardViewProps) {
         </div>
       )}
 
-      {loading ? (
+      {loading && !snapshot ? (
         <div className="dashboard-grid">
           <SkeletonCard lines={4} />
           <SkeletonCard lines={4} />
